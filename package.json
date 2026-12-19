@@ -1,0 +1,45 @@
+{
+  "name": "vishal-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "@fontsource-variable/space-grotesk": "^5.2.0",
+    "@fontsource/caveat": "^5.3.1",
+    "@iconify/react": "^6.0.5",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/rapier": "^2.2.0",
+    "cmdk": "^1.1.1",
+    "geist": "^1.4.0",
+    "lottie-react": "^3.1.2",
+    "lucide-react": "^1.94.0",
+    "meshline": "^3.3.1",
+    "motion": "^15.0.3",
+    "next": "16.5.3",
+    "next-themes": "^0.4.6",
+    "nodemailer": "^10.6.8",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "^4.3.5",
+    "@types/node": "^22",
+    "@types/nodemailer": "^8.0.2",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5"
+  }
+}
