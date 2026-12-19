@@ -1,0 +1,245 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ───────────── Design tokens – "industrial futurism" ─────────────
+   Graphite surfaces, high-contrast type, ONE signal colour (orange),
+   cool blue reserved for data. Change --accent to re-theme. */
+:root {
+  --bg: #f2f0eb;
+  --bg-elev: #ffffff;
+  --bg-sunken: #e8e5de;
+  --fg: #111214;
+  --muted: #3d4047;
+  --faint: #686c74;
+  --line: rgb(17 18 20 / 0.12);
+  --line-strong: rgb(17 18 20 / 0.24);
+  --accent: #e0521a;
+  --accent-ink: #ffffff;
+  --accent-2: #1b64c8;
+  --ok: #138a4c;
+  --dot: rgb(17 18 20 / 0.12);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0b0c0e;
+  --bg-elev: #15171b;
+  --bg-sunken: #101215;
+  --fg: #f4f3ef;
+  --muted: #c4c8cf;
+  --faint: #8e939c;
+  --line: rgb(255 255 255 / 0.1);
+  --line-strong: rgb(255 255 255 / 0.2);
+  --accent: #ff6a2b;
+  --accent-ink: #0b0c0e;
+  --accent-2: #7cc4ff;
+  --ok: #4ade80;
+  --dot: rgb(255 255 255 / 0.07);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-elev: var(--bg-elev);
+  --color-sunken: var(--bg-sunken);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-2: var(--accent-2);
+  --color-ok: var(--ok);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: "Space Grotesk Variable", var(--font-geist-sans), sans-serif;
+  --font-signature: "Caveat", cursive;
+}
+
+@layer base {
+  /* Tailwind v4 dropped the pointer cursor on buttons; bring it back everywhere. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--bg);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: 999px;
+    border: 3px solid var(--bg);
+  }
+}
+
+@layer utilities {
+  /* scroll area whose native bar is hidden – a custom, always-visible rail is drawn instead */
+  .scroll-hidden {
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .scroll-hidden::-webkit-scrollbar {
+    display: none;
+  }
+  /* light pulse travelling along the AWS pipeline (Skills bento) */
+  .skill-flow {
+    animation: skill-flow 1.6s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skill-flow {
+      animation: none;
+      display: none;
+    }
+  }
+
+  /* horizontal carousels draw their own progress rail */
+  .scroll-x-hidden {
+    overflow-x: auto;
+    scrollbar-width: none;
+    cursor: grab;
+  }
+  .scroll-x-hidden::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* engineering-paper dot grid */
+  .bg-dots {
+    background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .mask-fade-b {
+    mask-image: linear-gradient(to bottom, black 55%, transparent);
+  }
+
+  .glass {
+    background: color-mix(in oklab, var(--bg) 94%, transparent);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+  }
+
+  /* HUD corner brackets – add `.hud` to any positioned card */
+  .hud {
+    position: relative;
+    --hud-c: var(--line-strong);
+    --hud-s: 12px;
+    background-image:
+      linear-gradient(var(--hud-c), var(--hud-c)), linear-gradient(var(--hud-c), var(--hud-c)),
+      linear-gradient(var(--hud-c), var(--hud-c)), linear-gradient(var(--hud-c), var(--hud-c)),
+      linear-gradient(var(--hud-c), var(--hud-c)), linear-gradient(var(--hud-c), var(--hud-c)),
+      linear-gradient(var(--hud-c), var(--hud-c)), linear-gradient(var(--hud-c), var(--hud-c));
+    background-repeat: no-repeat;
+    background-size:
+      var(--hud-s) 1.5px, 1.5px var(--hud-s), var(--hud-s) 1.5px, 1.5px var(--hud-s),
+      var(--hud-s) 1.5px, 1.5px var(--hud-s), var(--hud-s) 1.5px, 1.5px var(--hud-s);
+    background-position:
+      top left, top left, top right, top right,
+      bottom left, bottom left, bottom right, bottom right;
+    transition: --hud-s 0.3s ease;
+  }
+  .hud:hover {
+    --hud-c: var(--accent);
+  }
+
+  /* cursor-following glow (see <SpotlightCard />) */
+  .spotlight {
+    position: relative;
+    isolation: isolate;
+  }
+  .spotlight::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    background: radial-gradient(
+      380px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in oklab, var(--accent) 10%, transparent),
+      transparent 50%
+    );
+  }
+  .spotlight:hover::before {
+    opacity: 1;
+  }
+
+  /* striped "hazard" rule used as section separators */
+  .hazard {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--accent) 0 6px,
+      transparent 6px 12px
+    );
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.caret {
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes scan {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(1200%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes skill-flow {
+  from {
+    left: -24px;
+  }
+  to {
+    left: 100%;
+  }
+}
