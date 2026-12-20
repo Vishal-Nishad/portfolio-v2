@@ -110,7 +110,7 @@ export const PROFILE = {
   linkedin: "https://www.linkedin.com/in/vishalnishad80/",
   resumeUrl:
     "https://drive.google.com/file/d/1ofFdKF_mqscH8WvXkSObnVvC9kK7Ldlu/view?usp=sharing",
-  siteUrl: "https://vishalnishad.vercel.app", // ← update after deploying
+  siteUrl: "https://vishal-nishad.vercel.app",
   greeting: "Hi, I'm Vishal",
   rotatingRoles: [
     "Backend Engineer",
