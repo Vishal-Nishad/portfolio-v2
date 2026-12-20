@@ -7,48 +7,6 @@ import {
   SKILLS,
 } from "@/data/portfolio";
 
-/** Plain-text profile handed to the model as its only source of facts. */
-export function buildKnowledge(): string {
-  const lines: string[] = [];
-  lines.push(`# ${PROFILE.name}`);
-  lines.push(`Role: ${PROFILE.role} at ${PROFILE.company}. Open to new opportunities: ${PROFILE.openToWork ? "yes" : "no"}.`);
-  lines.push(`Summary: ${PROFILE.summary}`);
-  lines.push(
-    `Contact: email ${PROFILE.email}, phone ${PROFILE.phone}, LinkedIn ${PROFILE.linkedin}, GitHub ${PROFILE.github}, resume ${PROFILE.resumeUrl}`,
-  );
-
-  lines.push(`\n## Skills`);
-  for (const g of SKILLS.groups) lines.push(`- ${g.title}: ${g.items.map((i) => i.name).join(", ")}`);
-
-  lines.push(`\n## Experience`);
-  for (const e of EXPERIENCE) {
-    lines.push(`### ${e.role} – ${e.company} (${e.period})`);
-    lines.push(e.summary);
-    for (const h of e.highlights) lines.push(`- ${h}`);
-  }
-
-  lines.push(`\n## Projects`);
-  for (const p of PROJECTS) {
-    lines.push(`### ${p.title} [${p.category}] – page: /projects/${p.id}`);
-    lines.push(p.deepDive.overview);
-    if (p.problem) lines.push(`Problem: ${p.problem}`);
-    if (p.impact) lines.push(`Impact: ${p.impact}`);
-    lines.push(`Architecture: ${p.architecture.join(" → ")}`);
-    lines.push(`Stack: ${p.stack.join(", ")}`);
-    for (const h of p.deepDive.highlights) lines.push(`- ${h}`);
-    for (const l of p.links ?? []) if (l.url) lines.push(`${l.label}: ${l.url}`);
-  }
-
-  lines.push(`\n## Education`);
-  for (const e of EDUCATION)
-    lines.push(`- ${e.school}: ${e.degree}${e.period ? `, ${e.period}` : ""}${e.score ? `, ${e.score}` : ""}`);
-
-  lines.push(`\n## Achievements & certifications`);
-  for (const a of ACHIEVEMENTS.items) lines.push(`- [${a.kind}] ${a.title}: ${a.description}`);
-
-  return lines.join("\n");
-}
-
 export const SUGGESTED_QUESTIONS = [
   "What's Vishal's strongest backend project?",
   "How did he fix the 502 errors in Crash Reporting?",
@@ -56,7 +14,7 @@ export const SUGGESTED_QUESTIONS = [
   "Is he open to new roles? How do I reach him?",
 ];
 
-/* ─────────── Offline answers (no API key configured) ─────────── */
+/* ─────────── Answers built from portfolio data ─────────── */
 
 const norm = (s: string) => s.toLowerCase();
 const GENERIC = new Set(["system", "platform", "pipeline", "framework", "management", "engine"]);

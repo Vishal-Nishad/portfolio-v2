@@ -72,7 +72,6 @@ export function AiAssistant({ open, seed, onClose }: { open: boolean; seed?: str
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
-  const [mode, setMode] = useState<"live" | "offline" | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const lastSeed = useRef<string | undefined>(undefined);
@@ -95,7 +94,6 @@ export function AiAssistant({ open, seed, onClose }: { open: boolean; seed?: str
           const err = await res.json().catch(() => ({}));
           throw new Error((err as { error?: string }).error || "Something went wrong.");
         }
-        setMode(res.headers.get("X-Assistant-Mode") === "live" ? "live" : "offline");
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
         let acc = "";
@@ -172,9 +170,7 @@ export function AiAssistant({ open, seed, onClose }: { open: boolean; seed?: str
               <div className="flex-1">
                 <p className="font-display font-semibold text-fg">Ask about {PROFILE.firstName}</p>
                 <p className="font-mono text-[10px] text-faint">
-                  {mode === "offline"
-                    ? "offline mode · answers from portfolio data"
-                    : "powered by Claude · grounded in this portfolio"}
+                  answers from portfolio data
                 </p>
               </div>
               {messages.length > 0 && (
