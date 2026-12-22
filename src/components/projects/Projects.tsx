@@ -9,7 +9,6 @@ import { Reveal } from "../ui/Reveal";
 import { useUI } from "../Providers";
 import { HudLine, PANEL, PanelGlow, RailNode } from "../ui/Rail";
 
-const STACK_PREVIEW = 4;
 
 const ROWS: { category: ProjectCategory; title: string; note: string }[] = [
   { category: "Production", title: "Production systems", note: "Shipped at Quicket Solutions" },
@@ -249,7 +248,6 @@ function RowButton({
  */
 function ProjectCard({ project: p }: { project: ProjectItem }) {
   const { openProject } = useUI();
-  const extraStack = p.stack.length - STACK_PREVIEW;
   const area = p.badge.split(" · ")[1] ?? p.category;
 
   return (
@@ -259,18 +257,18 @@ function ProjectCard({ project: p }: { project: ProjectItem }) {
       <div className="flex items-center justify-between gap-3">
         <HudLine label={area} />
         {p.image ? (
-          <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-white ring-1 ring-line-strong">
-            <Image src={p.image} alt="" fill sizes="36px" className="object-cover" />
+          <div className="relative h-10 w-20 shrink-0 overflow-hidden rounded-lg bg-[#0d0f12] ring-1 ring-line-strong">
+            <Image src={p.image} alt="" fill sizes="160px" className="object-contain p-0.5" />
           </div>
         ) : (
           <ArrowUpRight className="h-5 w-5 text-faint transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
         )}
       </div>
 
-      <h3 className="mt-4 font-display text-xl font-semibold leading-snug text-fg transition-colors group-hover:text-accent">
+      <h3 className="mt-2 font-display text-xl font-semibold leading-snug text-fg transition-colors group-hover:text-accent">
         {p.title}
       </h3>
-      <p className="mt-2 line-clamp-3 text-[14.5px] leading-relaxed text-muted">{p.tagline}</p>
+      <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{p.tagline}</p>
 
       {p.metrics && (
         <ul className="mt-5 space-y-1.5">
@@ -285,16 +283,15 @@ function ProjectCard({ project: p }: { project: ProjectItem }) {
 
       <div className="mt-auto pt-6">
         <p className="flex flex-wrap items-center gap-y-1 font-mono text-[11px] text-faint">
-          {p.stack.slice(0, STACK_PREVIEW).map((t, i) => (
+          {p.stack.map((t, i) => (
             <span key={t} className="flex items-center">
-              {i > 0 && <span className="px-1.5">·</span>}
               <span className="text-muted">{t}</span>
+              {i < p.stack.length - 1 && <span className="px-1.5">·</span>}
             </span>
           ))}
-          {extraStack > 0 && <span className="pl-2">+{extraStack}</span>}
         </p>
 
-        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
           <button
             type="button"
             onClick={(e) => {

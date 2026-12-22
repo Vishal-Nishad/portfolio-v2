@@ -60,6 +60,7 @@ export interface ProjectItem {
   title: string;
   category: ProjectCategory;
   badge: string;
+  /** Logo or screenshot, shown whole on a dark plate */
   image?: string;
   /** One-line summary shown on the card */
   tagline: string;
@@ -429,6 +430,56 @@ export const PROJECTS: ProjectItem[] = [
         "Built a centralized composite-based JSON validation framework inspired by Pydantic.",
         "Replaced large if-else validation chains.",
         "Cut validation-related bugs while improving scalability and long-term maintainability.",
+      ],
+    },
+  },
+  {
+    id: "tech-arena",
+    title: "Tech Arena",
+    category: "Personal",
+    badge: "Personal · Full Stack",
+    image: "/images/tech_arena_logo.webp",
+    tagline:
+      "A live tech interview prep platform built with FastAPI, PostgreSQL and React + TypeScript, featuring sandboxed code judging and an LLM coach.",
+    architecture: [
+      "React + TypeScript",
+      "Cloudflare Worker (/api proxy)",
+      "FastAPI on Render",
+      "Service → Repository",
+      "PostgreSQL (Neon)",
+      "Groq LLM · Code sandbox",
+    ],
+    metrics: ["JWT rotation + RBAC", "LLM + sandboxed code judging", "Deployed end to end with PostgreSQL"],
+    stack: [
+      "FastAPI",
+      "PostgreSQL",
+      "SQLAlchemy",
+      "React",
+      "Alembic",
+      "Pydantic v2",
+      "JWT",
+      "Pytest",
+      "TypeScript",
+      "TanStack Query",
+      "Cloudflare Workers",
+      "Docker",
+    ],
+    links: [
+      { label: "Live Link", url: "https://app.techarena.workers.dev/" },
+      { label: "GitHub", url: "https://github.com/Vishal-Nishad/tech-arena-api" },
+    ],
+    deepDive: {
+      overview:
+        "Tech Arena is a full-stack DSA interview-prep platform: curated problem sets (Blind 75, Top Interview 150, NeetCode 150), persistent mock interviews, code Run/Submit against hidden test cases, progress analytics and an AI coach. I designed and built the FastAPI backend, the PostgreSQL data model, authentication, the React frontend and the deployment.",
+      scope: "Solo build: API design → data model → auth → frontend → deployment",
+      highlightsTitle: "Key engineering work",
+      highlights: [
+        "Layered FastAPI backend (router → service → repository) across 10 domain modules, with Pydantic v2 contracts, SQLAlchemy 2.0 and versioned Alembic migrations on PostgreSQL.",
+        "Authentication from scratch: short-lived JWT access tokens, hashed refresh tokens in HttpOnly cookies rotated on every refresh, with reuse detection that revokes the whole token family; Argon2 password hashing, email verification with HMAC-hashed one-time codes, and resource-action RBAC checked on every endpoint.",
+        "Concurrency-safe mock interviews: a session and its questions are written in one transaction; submissions lock the session row (SELECT … FOR UPDATE) and a unique constraint blocks duplicate submits from racing requests.",
+        "Code judging without running user code on the API server: Run/Submit go to a sandboxed compiler API (Python, JavaScript, Java, C++), a LeetCode-style harness builds ListNode/TreeNode inputs, and hidden test cases never reach the client.",
+        "LLM features on Groq: hints, code reviews, debriefs, a tutor chat and quizzes whose answers are verified by a second blind LLM pass; per-user 24-hour quotas, a guest mode with a shared daily limit, and plain-text fallbacks when the LLM is down.",
+        "178 Pytest tests plus a PostgreSQL integration suite for locking behaviour; deployed on Neon, Render and Cloudflare Workers, with the Worker proxying /api so the SameSite refresh cookie stays same-site.",
       ],
     },
   },

@@ -115,8 +115,8 @@ export function ProjectModal({
                   {/* title */}
                   <div className="flex items-start gap-4">
                     {p.image && (
-                      <div className="relative hidden h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-line bg-white sm:block">
-                        <Image src={p.image} alt="" fill sizes="56px" className="object-cover" />
+                      <div className="relative hidden h-14 w-28 shrink-0 overflow-hidden rounded-xl border border-line bg-[#0d0f12] sm:block">
+                        <Image src={p.image} alt="" fill sizes="224px" className="object-contain p-1" />
                       </div>
                     )}
                     <div>
