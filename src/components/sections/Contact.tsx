@@ -49,8 +49,8 @@ export function Contact() {
         </Reveal>
 
         <div className="mt-12 grid gap-12 lg:grid-cols-2 lg:gap-14">
-          {/* ── left: your own inbox + stamps ── */}
-          <Reveal delay={0.05} className="flex flex-col">
+          {/* ── right (desktop): your own inbox + stamps ── */}
+          <Reveal delay={0.12} className="flex flex-col">
             <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-accent">
               ● Not a terminal person?
             </p>
@@ -100,8 +100,8 @@ export function Contact() {
             </div>
           </Reveal>
 
-          {/* ── right: mail terminal ── */}
-          <Reveal delay={0.12} className="flex flex-col">
+          {/* ── left (desktop): mail terminal ── */}
+          <Reveal delay={0.05} className="flex flex-col lg:order-first">
             <Terminal />
           </Reveal>
         </div>
