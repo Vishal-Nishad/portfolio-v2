@@ -49,7 +49,12 @@ export function Contact() {
         </Reveal>
 
         <div className="mt-12 grid gap-12 lg:grid-cols-2 lg:gap-14">
-          {/* ── right (desktop): your own inbox + stamps ── */}
+          {/* ── left: mail terminal (first on mobile too) ── */}
+          <Reveal delay={0.05} className="flex flex-col">
+            <Terminal />
+          </Reveal>
+
+          {/* ── right: your own inbox + stamps ── */}
           <Reveal delay={0.12} className="flex flex-col">
             <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-accent">
               ● Not a terminal person?
@@ -91,18 +96,13 @@ export function Contact() {
             </div>
             {/* signed off, like a letter */}
             <div className="mt-6 flex items-end gap-4">
-              <p className="-rotate-3 font-signature text-5xl leading-none text-accent">
+              <p className="shrink-0 -rotate-3 whitespace-nowrap font-signature text-5xl leading-none text-accent">
                 — {PROFILE.firstName}
               </p>
               <p className="pb-1 font-mono text-[11px] uppercase tracking-widest text-faint">
                 {PROFILE.role} @ {EXPERIENCE[0]?.company}
               </p>
             </div>
-          </Reveal>
-
-          {/* ── left (desktop): mail terminal ── */}
-          <Reveal delay={0.05} className="flex flex-col lg:order-first">
-            <Terminal />
           </Reveal>
         </div>
       </div>
@@ -167,7 +167,7 @@ function Terminal() {
       <div className="flex flex-1 flex-col gap-2.5 p-5 text-[#e8e6e1]">
         <p className="break-all text-white/55">
           <span className="text-[#4ade80]">$</span> compose --to{" "}
-          <span className="text-[#ff6a2b]">{PROFILE.email}</span>
+          <span className="whitespace-nowrap text-[#ff6a2b]">{PROFILE.email}</span>
         </p>
 
         {FIELDS.map((f) => (
