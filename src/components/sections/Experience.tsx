@@ -108,6 +108,162 @@ function ExperienceCard({ exp }: { exp: (typeof EXPERIENCE)[number] }) {
     return () => ro.disconnect();
   }, [exp.highlights.length]);
 
+  // Getting past the list once it's finished.
+  // The list scrolls on its own, and browsers tie a swipe / wheel / touchpad
+  // gesture to the scroller it starts on. When that scroller is at its end they
+  // often don't hand the gesture on to the page (touch on phones, touchpads with
+  // momentum, fractional scroll positions on high-DPI screens), so the page felt
+  // stuck. The browser's own hand-off is switched off (overscroll-behavior:
+  // contain on the list) and done here instead: while the list is at its end,
+  // scrolling further that way moves the page. Touch follows the finger and
+  // glides on release; wheel and touchpad deltas are eased onto the page.
+  useEffect(() => {
+    const ul = listRef.current;
+    if (!ul || !scrollable) return;
+    const html = document.documentElement;
+
+    // a few px of slack: the end position is often a fraction short of the max
+    const pastEnd = (dy: number) =>
+      dy > 0 ? ul.scrollTop + ul.clientHeight >= ul.scrollHeight - 4 : ul.scrollTop <= 4;
+
+    /** Scroll the page instantly (the site otherwise scrolls smoothly). False at the page's end. */
+    const scrollPage = (dy: number) => {
+      const before = window.scrollY;
+      const prev = html.style.scrollBehavior;
+      html.style.scrollBehavior = "auto";
+      window.scrollBy(0, dy);
+      html.style.scrollBehavior = prev;
+      return window.scrollY !== before;
+    };
+
+    // glide after a touch flick
+    let glideRaf = 0;
+    const stopGlide = () => {
+      cancelAnimationFrame(glideRaf);
+      glideRaf = 0;
+    };
+    const glide = (velocity: number) => {
+      stopGlide();
+      let v = velocity; // px per ms
+      let carry = 0;
+      let last = performance.now();
+      const step = (now: number) => {
+        const dt = Math.min(now - last, 34);
+        last = now;
+        v *= Math.pow(0.997, dt);
+        carry += v * dt;
+        const whole = Math.trunc(carry);
+        carry -= whole;
+        if (Math.abs(v) < 0.05 || (whole !== 0 && !scrollPage(whole))) return void (glideRaf = 0);
+        glideRaf = requestAnimationFrame(step);
+      };
+      glideRaf = requestAnimationFrame(step);
+    };
+
+    // wheel / touchpad: deltas pile up on a target the page eases towards
+    let easeTarget: number | null = null;
+    let easeRaf = 0;
+    const stopEase = () => {
+      cancelAnimationFrame(easeRaf);
+      easeRaf = 0;
+      easeTarget = null;
+    };
+    const easePage = (dy: number) => {
+      const max = html.scrollHeight - window.innerHeight;
+      easeTarget = Math.max(0, Math.min(max, (easeTarget ?? window.scrollY) + dy));
+      if (easeRaf) return;
+      const step = () => {
+        const diff = (easeTarget ?? window.scrollY) - window.scrollY;
+        const move = Math.abs(diff) <= 2 ? diff : diff * 0.3;
+        if (!move || !scrollPage(move) || Math.abs(diff) <= 2) return stopEase();
+        easeRaf = requestAnimationFrame(step);
+      };
+      easeRaf = requestAnimationFrame(step);
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey) return; // touchpad pinch-zoom
+      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
+      if (!dy || !pastEnd(dy)) return; // the list still has room: it scrolls itself
+      if (e.cancelable) e.preventDefault();
+      stopGlide();
+      easePage(dy);
+    };
+
+    // touch
+    let lastY = 0;
+    let mode: "list" | "page" | "undecided" = "list";
+    let samples: { t: number; y: number }[] = [];
+    const onStart = (e: TouchEvent) => {
+      stopGlide();
+      stopEase();
+      samples = [];
+      if (e.touches.length !== 1) return void (mode = "list");
+      lastY = e.touches[0].clientY;
+      // starting at an end: the first move decides between the list and the page
+      mode = pastEnd(1) || pastEnd(-1) ? "undecided" : "list";
+    };
+    const onMove = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      const y = e.touches[0].clientY;
+      const dy = lastY - y; // > 0: finger moving up, i.e. scrolling down
+      if (!dy) return;
+      lastY = y;
+      if (mode === "undecided") mode = pastEnd(dy) ? "page" : "list";
+      if (mode === "page") {
+        if (e.cancelable) e.preventDefault(); // the list (and its bounce) stays still
+      } else if (!pastEnd(dy)) {
+        samples = [];
+        return; // ordinary list scrolling
+      }
+      // past the end (also when it's reached mid-swipe): the page follows the finger
+      scrollPage(dy);
+      samples.push({ t: e.timeStamp, y });
+      if (samples.length > 8) samples.shift();
+    };
+    const onEnd = (e: TouchEvent) => {
+      mode = "list";
+      // speed over the last moments of the swipe; no glide if the finger stopped first
+      const recent = samples.filter((s) => e.timeStamp - s.t < 150);
+      samples = [];
+      if (recent.length < 2 || e.timeStamp - recent[recent.length - 1].t > 100) return;
+      const a = recent[0];
+      const b = recent[recent.length - 1];
+      const v = (a.y - b.y) / Math.max(1, b.t - a.t);
+      if (Math.abs(v) > 0.2) glide(Math.max(-6, Math.min(6, v)));
+    };
+    const onCancel = () => {
+      mode = "list";
+      samples = [];
+    };
+
+    // any scrolling elsewhere stops a glide / ease that's still running
+    const onOutside = (e: Event) => {
+      if (ul.contains(e.target as Node)) return;
+      stopGlide();
+      stopEase();
+    };
+
+    ul.addEventListener("wheel", onWheel, { passive: false });
+    ul.addEventListener("touchstart", onStart, { passive: true });
+    ul.addEventListener("touchmove", onMove, { passive: false });
+    ul.addEventListener("touchend", onEnd);
+    ul.addEventListener("touchcancel", onCancel);
+    window.addEventListener("wheel", onOutside, { passive: true });
+    window.addEventListener("touchstart", onOutside, { passive: true });
+    return () => {
+      ul.removeEventListener("wheel", onWheel);
+      ul.removeEventListener("touchstart", onStart);
+      ul.removeEventListener("touchmove", onMove);
+      ul.removeEventListener("touchend", onEnd);
+      ul.removeEventListener("touchcancel", onCancel);
+      window.removeEventListener("wheel", onOutside);
+      window.removeEventListener("touchstart", onOutside);
+      stopGlide();
+      stopEase();
+    };
+  }, [scrollable]);
+
   const onScroll = useCallback(() => {
     const ul = listRef.current;
     if (!ul) return;
@@ -168,7 +324,7 @@ function ExperienceCard({ exp }: { exp: (typeof EXPERIENCE)[number] }) {
                 onScroll={onScroll}
                 tabIndex={scrollable ? 0 : undefined}
                 aria-label={scrollable ? `${exp.highlights.length} contributions, scroll for more` : undefined}
-                className={`relative space-y-3.5 ${scrollable ? "scroll-hidden rounded-md" : ""}`}
+                className={`relative space-y-3.5 ${scrollable ? "scroll-hidden overscroll-y-contain rounded-md" : ""}`}
                 style={scrollable && maxH ? { maxHeight: maxH } : undefined}
               >
                 {exp.highlights.map((h) => (
